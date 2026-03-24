@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM for Everyone — Sales Battlecard</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #1565C0; --blue-light: #E3F0FF; --blue-mid: #1976D2;
+  --green: #1B5E20; --green-light: #E8F5E9; --green-mid: #2E7D32;
+  --red: #B71C1C; --red-light: #FFEBEE;
+  --amber: #E65100; --amber-light: #FFF3E0;
+  --gray-50: #FAFAFA; --gray-100: #F5F5F5; --gray-200: #EEEEEE;
+  --gray-300: #E0E0E0; --gray-500: #9E9E9E; --gray-700: #616161;
+  --gray-900: #212121;
+  --text: #1A1A2E; --text-muted: #5C5C7A; --text-light: #8888AA;
+  --border: #E0E0E0; --border-strong: #BDBDBD;
+  --surface: #FFFFFF; --surface-alt: #F8F9FC; --bg: #F0F2F8;
+  --radius: 10px; --radius-sm: 6px; --radius-lg: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+
+/* HEADER */
+.top-bar { background: var(--blue); color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.top-bar h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.top-bar p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+.top-badge { font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+
+/* TABS */
+.tab-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab { font-size: 13px; font-weight: 500; padding: 13px 18px; border-bottom: 2px solid transparent; color: var(--text-muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; background: none; border-top: none; border-left: none; border-right: none; }
+.tab:hover { color: var(--text); background: var(--gray-50); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+/* LAYOUT */
+.content { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* SNAPSHOT ROW */
+.snapshot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+.snap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.snap-label { font-size: 11px; font-weight: 500; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+.snap-val { font-size: 16px; font-weight: 700; color: var(--text); }
+.snap-val.green { color: var(--green-mid); }
+.snap-val.red { color: var(--red); }
+.snap-val.small { font-size: 13px; font-weight: 600; }
+
+/* GRIDS */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* CARDS */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.25rem; }
+.card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-light); margin-bottom: 12px; }
+
+/* WIN/LOSE ITEMS */
+.item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--gray-100); }
+.item:last-child { border-bottom: none; padding-bottom: 0; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.dot.g { background: var(--green-mid); }
+.dot.r { background: #E53935; }
+.item-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.item-sub { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+/* PRICING */
+.price-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 12px; }
+.price-row:last-child { border-bottom: none; }
+.price-tier { color: var(--text-muted); flex: 1; }
+.price-z { font-weight: 700; color: var(--green-mid); min-width: 70px; }
+.price-t { color: var(--text); min-width: 80px; }
+.save-pill { font-size: 10px; font-weight: 700; background: var(--green-light); color: var(--green-mid); padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+.hc { display: flex; gap: 8px; font-size: 12px; color: var(--text-muted); padding: 6px 0; border-bottom: 1px solid var(--gray-100); line-height: 1.4; }
+.hc:last-child { border-bottom: none; }
+.hc-icon { color: var(--amber); flex-shrink: 0; font-size: 10px; margin-top: 2px; }
+
+/* TRACKS */
+.track { background: var(--blue-light); border-left: 3px solid var(--blue-mid); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 12px; margin-bottom: 8px; font-size: 12.5px; color: var(--text); line-height: 1.6; }
+.track-label { font-size: 10px; font-weight: 700; color: var(--blue-mid); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+
+/* MINES */
+.mine { display: flex; gap: 10px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 11px; margin-bottom: 6px; align-items: flex-start; }
+.mine-n { font-size: 10px; font-weight: 700; color: var(--text-light); flex-shrink: 0; margin-top: 1px; letter-spacing: 0.02em; }
+.mine-q { font-size: 12.5px; color: var(--text); line-height: 1.5; }
+
+/* OBJECTIONS */
+.obj { display: grid; grid-template-columns: 1fr 1.6fr; border-bottom: 1px solid var(--gray-100); }
+.obj:last-child { border-bottom: none; }
+.obj-q { padding: 9px 10px 9px 0; font-size: 12px; color: var(--text-muted); font-style: italic; border-right: 1px solid var(--gray-100); line-height: 1.5; }
+.obj-a { padding: 9px 0 9px 10px; font-size: 12px; color: var(--text); line-height: 1.5; }
+
+/* DIVIDER LABEL */
+.section-divider { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-light); margin: 12px 0 8px; padding-top: 10px; border-top: 1px solid var(--gray-200); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .grid3 { grid-template-columns: 1fr; }
+  .snapshot { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .snapshot { grid-template-columns: 1fr 1fr; }
+  .obj { grid-template-columns: 1fr; }
+  .obj-q { border-right: none; border-bottom: 1px solid var(--gray-100); padding: 9px 0; }
+  .obj-a { padding: 8px 0; }
+  .content { padding: 1rem; }
+  .top-bar, .tab-bar { padding-left: 1rem; padding-right: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h1>CRM for Everyone — Sales Battlecard</h1>
+    <p>Top 5 competitors · Talk tracks · Landmines · Objection handlers</p>
+  </div>
+  <span class="top-badge">Updated March 2026</span>
+</div>
+
+<div class="tab-bar" id="tabs">
+  <button class="tab active" data-tab="sf">Salesforce</button>
+  <button class="tab" data-tab="hs">HubSpot</button>
+  <button class="tab" data-tab="ms">Microsoft D365</button>
+  <button class="tab" data-tab="mo">monday.com</button>
+  <button class="tab" data-tab="fs">Freshsales</button>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════ SALESFORCE ═══════════════════════════════ -->
+<div class="panel active" id="sf">
+  <div class="snapshot">
+    <div class="snap"><div class="snap-label">Their entry price</div><div class="snap-val red">$25/user/mo</div></div>
+    <div class="snap"><div class="snap-label">Their enterprise</div><div class="snap-val red">$165–$550/user/mo</div></div>
+    <div class="snap"><div class="snap-label">CRM4E enterprise</div><div class="snap-val green">$40 + ~$5 team users</div></div>
+    <div class="snap"><div class="snap-label">Avg savings vs them</div><div class="snap-val green">60–75%</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:10px;">
+    <div class="card">
+      <div class="card-title">Where we win</div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Cross-team access by design</div><div class="item-sub">CRM4E brings every dept into CRM natively. Salesforce requires heavy custom objects, Slack Channels setup, and admin work to get non-sales teams collaborating.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Team user pricing (~$5/user)</div><div class="item-sub">Non-sales teammates cost a fraction. On Salesforce every user pays full Enterprise price — Legal, HR, Finance all add up fast.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Zero implementation tax</div><div class="item-sub">Zia builds modules from a text prompt in seconds. Salesforce implementations average $25K+ just to start.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Transparent, predictable pricing</div><div class="item-sub">No forced AI bundling, no overage surprises, no 6% annual price hikes. Zoho's pricing has been stable and honest.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Privacy — no ad tracking</div><div class="item-sub">Zoho doesn't sell customer data or run an ad network. Salesforce monetizes the ecosystem.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Where they win — and how to handle it</div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Brand & AppExchange ecosystem</div><div class="item-sub">Counter: "7,000 apps sounds great until your team needs 3 of them and each adds $30/user/mo. Zoho One covers 50+ apps in one price."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Agentforce AI maturity</div><div class="item-sub">Counter: "Agentforce is powerful — for Salesforce admins. Zia works for anyone: write a sentence, get a module. No consultants required."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Enterprise market recognition</div><div class="item-sub">Counter: "Salesforce is what companies buy when they want a logo on their slide. Zoho is what they buy when they want a system their whole team actually uses."</div></div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title">Pricing comparison</div>
+      <div class="price-row"><span class="price-tier">Starter</span><span class="price-z">$14/user</span><span class="price-t">$25/user</span><span class="save-pill">Save 44%</span></div>
+      <div class="price-row"><span class="price-tier">Professional</span><span class="price-z">$23/user</span><span class="price-t">$100/user</span><span class="save-pill">Save 77%</span></div>
+      <div class="price-row"><span class="price-tier">Enterprise</span><span class="price-z">$40/user</span><span class="price-t">$165/user</span><span class="save-pill">Save 76%</span></div>
+      <div class="price-row"><span class="price-tier">Non-sales users</span><span class="price-z">~$5</span><span class="price-t">$165+</span><span class="save-pill">Save 97%</span></div>
+      <div class="price-row"><span class="price-tier">Implementation</span><span class="price-z">Weeks, low cost</span><span class="price-t">$25K–$200K+</span><span></span></div>
+      <div class="section-divider">Hidden costs to expose</div>
+      <div class="hc"><span class="hc-icon">▲</span>Agentforce AI add-on: $125+/user/mo extra on Enterprise</div>
+      <div class="hc"><span class="hc-icon">▲</span>Success Plan support: 20–30% of license fees annually</div>
+      <div class="hc"><span class="hc-icon">▲</span>Slack Enterprise+ for full collab: +$15/user/mo</div>
+      <div class="hc"><span class="hc-icon">▲</span>Data storage overages billed separately</div>
+      <div class="hc"><span class="hc-icon">▲</span>6% Enterprise price increase effective Aug 2025</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Talk tracks</div>
+      <div class="track-label">They come up early</div>
+      <div class="track">"Before we compare features — how many of your non-sales teams are involved in the customer journey? With CRM4E, those teams get their own space inside the CRM at a fraction of the user cost. With Salesforce, you're paying Enterprise pricing for everyone."</div>
+      <div class="track-label">They're the incumbent</div>
+      <div class="track">"I understand you're invested in Salesforce. How many of your Legal, HR, Finance, or Onboarding people are actually in it today? If the answer is 'none — they work outside CRM,' that's the gap we close."</div>
+      <div class="track-label">Price objection</div>
+      <div class="track">"At CRM4E Enterprise, your non-sales teams join at ~$5/user instead of $165. For a 50-person company with 20 non-sales users, that's $38,400 saved per year on licenses alone."</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Landmine questions</div>
+      <div class="mine"><span class="mine-n">Q1</span><span class="mine-q">"When your Sales team needs something from Legal or Finance, how does that request get tracked — and does it live inside Salesforce?"</span></div>
+      <div class="mine"><span class="mine-n">Q2</span><span class="mine-q">"How many of your non-sales employees have a Salesforce license? What do the others use when they need customer context?"</span></div>
+      <div class="mine"><span class="mine-n">Q3</span><span class="mine-q">"Has anyone mapped your total Salesforce cost including implementation, add-ons, Success Plan, and Slack — vs. the original quote?"</span></div>
+      <div class="mine"><span class="mine-n">Q4</span><span class="mine-q">"When you want to add a new team to Salesforce — say your Onboarding team — who does the configuration and how long does it take?"</span></div>
+      <div class="mine"><span class="mine-n">Q5</span><span class="mine-q">"Have you been affected by the Aug 2025 Enterprise pricing increase? How do you plan for that recurring?"</span></div>
+      <div class="section-divider">Objection handlers</div>
+      <div class="obj"><div class="obj-q">"Everyone uses Salesforce"</div><div class="obj-a">"Everyone used Blackberry too. The question is whether 'everyone' in your company is actually using it — or just the sales team."</div></div>
+      <div class="obj"><div class="obj-q">"We can't migrate"</div><div class="obj-a">"If your non-sales teams aren't in Salesforce at all, there's nothing to migrate there. We start with the gap."</div></div>
+      <div class="obj"><div class="obj-q">"Agentforce is the future"</div><div class="obj-a">"Zia lets anyone build CRM modules from a text prompt today — no $125/user AI add-on required."</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ HUBSPOT ═══════════════════════════════ -->
+<div class="panel" id="hs">
+  <div class="snapshot">
+    <div class="snap"><div class="snap-label">Their entry</div><div class="snap-val red">Free (2 seats) / $15/seat</div></div>
+    <div class="snap"><div class="snap-label">Their enterprise suite</div><div class="snap-val red">$4,300+/mo (7 seats)</div></div>
+    <div class="snap"><div class="snap-label">CRM4E enterprise</div><div class="snap-val green">$40 + ~$5 team users</div></div>
+    <div class="snap"><div class="snap-label">Key differentiator</div><div class="snap-val small">Full org CRM vs. Mktg+Sales only</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:10px;">
+    <div class="card">
+      <div class="card-title">Where we win</div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">True org-wide CRM</div><div class="item-sub">HubSpot unifies Marketing, Sales, and Service. CRM4E goes further: Legal, HR, Finance, Onboarding, and Dev all get native Teamspaces — not workarounds.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">No contact-based pricing trap</div><div class="item-sub">HubSpot's Marketing Hub charges by contact count. As your database grows, your bill spikes — even if you're doing the same amount of work.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Requester Modules = structured collab</div><div class="item-sub">HubSpot has no native cross-team request mechanism. Teams still use email and Slack for inter-dept requests. CRM4E formalizes that inside the CRM.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">No forced onboarding fees</div><div class="item-sub">HubSpot Professional requires a $1,500 onboarding fee. Enterprise requires $3,500–$7,000. CRM4E has no mandatory onboarding surcharge.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Where they win — and how to handle it</div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Inbound marketing depth</div><div class="item-sub">Counter: "If marketing automation is the primary use case, let's talk Zoho Campaigns. If this is about the full revenue org, CRM4E covers more departments at a fraction of the cost."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Free CRM tier (brand recognition)</div><div class="item-sub">Counter: "HubSpot's free tier is limited to 2 seats and pushes upgrades quickly. Zoho's free plan supports 3 users with real CRM functionality."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">UI polish and ease of use</div><div class="item-sub">Counter: "HubSpot is easy for marketers. Zia module creation means any team member — Legal, HR, Finance — can build a CRM module in seconds, no training needed."</div></div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title">Pricing comparison</div>
+      <div class="price-row"><span class="price-tier">Starter</span><span class="price-z">$14/user</span><span class="price-t">$15/seat</span><span style="font-size:10px;color:var(--text-muted);">~Parity</span></div>
+      <div class="price-row"><span class="price-tier">Professional</span><span class="price-z">$23/user</span><span class="price-t">$50/seat CRM</span><span class="save-pill">Save 54%</span></div>
+      <div class="price-row"><span class="price-tier">Enterprise</span><span class="price-z">$40/user</span><span class="price-t">$75/seat CRM</span><span class="save-pill">Save 47%</span></div>
+      <div class="price-row"><span class="price-tier">Full suite</span><span class="price-z">Zoho One $37</span><span class="price-t">$1,300/mo (5 seats)</span><span></span></div>
+      <div class="price-row"><span class="price-tier">Non-sales users</span><span class="price-z">~$5</span><span class="price-t">Full seat price</span><span class="save-pill">Save 70–85%</span></div>
+      <div class="section-divider">Hidden costs to expose</div>
+      <div class="hc"><span class="hc-icon">▲</span>Mandatory Professional onboarding: $1,500 one-time</div>
+      <div class="hc"><span class="hc-icon">▲</span>Mandatory Enterprise onboarding: $3,500–$7,000</div>
+      <div class="hc"><span class="hc-icon">▲</span>Contact limit overages on Marketing Hub</div>
+      <div class="hc"><span class="hc-icon">▲</span>Each Hub (Sales, Marketing, Service) priced separately per seat</div>
+      <div class="hc"><span class="hc-icon">▲</span>Breeze AI credits billed per action on some features</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Talk tracks</div>
+      <div class="track-label">They come up early</div>
+      <div class="track">"HubSpot does a great job connecting Marketing and Sales. The question is: what happens after a deal closes? Who handles Legal review, Onboarding, Finance? With CRM4E, those teams get their own space — without adding separate tools."</div>
+      <div class="track-label">Contact growth concern</div>
+      <div class="track">"HubSpot's Marketing Hub pricing scales by contact count. As your database grows, your monthly bill grows — even if you're sending the same campaigns. CRM4E doesn't penalize you for list growth."</div>
+      <div class="track-label">They're evaluating HubSpot</div>
+      <div class="track">"Before you finalize — have you seen the all-in cost at year 2? The starter price looks great. The onboarding fee, contact overages, and per-hub seat costs tend to surprise people."</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Landmine questions</div>
+      <div class="mine"><span class="mine-n">Q1</span><span class="mine-q">"Outside of Marketing and Sales — what do your Legal, Onboarding, and Finance teams use when they need customer context from a deal?"</span></div>
+      <div class="mine"><span class="mine-n">Q2</span><span class="mine-q">"How many contacts are in your database today, and where do you expect it in 2 years? Have you modeled what that does to your HubSpot bill?"</span></div>
+      <div class="mine"><span class="mine-n">Q3</span><span class="mine-q">"When you looked at HubSpot Professional or Enterprise, did the onboarding fee come up? What was the number?"</span></div>
+      <div class="mine"><span class="mine-n">Q4</span><span class="mine-q">"If your Sales team needs a custom pitch deck from Marketing — how does that request get tracked today, and is it inside HubSpot?"</span></div>
+      <div class="mine"><span class="mine-n">Q5</span><span class="mine-q">"How many total Hubs are you planning to subscribe to? Have you seen the full all-in cost across all seats you'd need?"</span></div>
+      <div class="section-divider">Objection handlers</div>
+      <div class="obj"><div class="obj-q">"HubSpot has a free plan"</div><div class="obj-a">"2-seat free tier — useful for testing, not for running a team. Zoho's free plan supports 3 users with real CRM."</div></div>
+      <div class="obj"><div class="obj-q">"HubSpot is easier to use"</div><div class="obj-a">"For marketers, yes. Zia lets any team — Legal, HR, Finance — build their own CRM module from a plain-language prompt. No training needed."</div></div>
+      <div class="obj"><div class="obj-q">"We love their marketing tools"</div><div class="obj-a">"Is this a marketing platform decision or a company-wide CRM decision? Those have very different answers — and different price tags."</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ DYNAMICS ═══════════════════════════════ -->
+<div class="panel" id="ms">
+  <div class="snapshot">
+    <div class="snap"><div class="snap-label">Their entry</div><div class="snap-val red">$65/user/mo (Sales Pro)</div></div>
+    <div class="snap"><div class="snap-label">Their enterprise</div><div class="snap-val red">$105–$160+/user/mo</div></div>
+    <div class="snap"><div class="snap-label">CRM4E enterprise</div><div class="snap-val green">$40 + ~$5 team users</div></div>
+    <div class="snap"><div class="snap-label">Avg savings vs them</div><div class="snap-val green">40–75%</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:10px;">
+    <div class="card">
+      <div class="card-title">Where we win</div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">No Microsoft lock-in required</div><div class="item-sub">Dynamics 365 only shines deep inside the Microsoft stack. CRM4E works for everyone — Teams or Slack, Google or Microsoft, any mix.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Much faster implementation</div><div class="item-sub">Dynamics implementations average $10K–$100K+. Zia-assisted module creation lets non-technical team leads build their own modules in minutes.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Lower cost for non-sales users</div><div class="item-sub">Dynamics charges full licensing per module per user. CRM4E's ~$5 team user license gets non-sales teams into the CRM without a budget fight.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Zoho One breadth without ERP complexity</div><div class="item-sub">Dynamics bundles ERP + CRM — powerful but heavy. Zoho One gives 50+ apps at one flat price without the deployment complexity.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Where they win — and how to handle it</div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Deep Microsoft 365 integration</div><div class="item-sub">Counter: "If your entire org runs on Teams, Outlook, and Azure — Dynamics has a native advantage. Any non-Microsoft tool in the mix and that integration story breaks down."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Copilot AI embedded</div><div class="item-sub">Counter: "Copilot is impressive inside Microsoft products. Zia is embedded across every Zoho module — including the team modules non-sales departments use every day."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">ERP + CRM in one platform</div><div class="item-sub">Counter: "Meaningful for large enterprises with dedicated IT. For companies wanting fast, team-wide CRM without an ERP project, it's overkill that adds months and budget."</div></div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title">Pricing comparison</div>
+      <div class="price-row"><span class="price-tier">Entry CRM</span><span class="price-z">$14/user</span><span class="price-t">$65/user</span><span class="save-pill">Save 78%</span></div>
+      <div class="price-row"><span class="price-tier">Professional</span><span class="price-z">$23/user</span><span class="price-t">$105/user</span><span class="save-pill">Save 78%</span></div>
+      <div class="price-row"><span class="price-tier">Enterprise</span><span class="price-z">$40/user</span><span class="price-t">$160+/user</span><span class="save-pill">Save 75%</span></div>
+      <div class="price-row"><span class="price-tier">Team members</span><span class="price-z">~$5</span><span class="price-t">$8 (read-only only)</span><span></span></div>
+      <div class="price-row"><span class="price-tier">Implementation</span><span class="price-z">Weeks</span><span class="price-t">$10K–$100K+</span><span></span></div>
+      <div class="section-divider">Hidden costs to expose</div>
+      <div class="hc"><span class="hc-icon">▲</span>Certified partner required for full deployment</div>
+      <div class="hc"><span class="hc-icon">▲</span>Marketing + Customer Insights billed per tenant separately</div>
+      <div class="hc"><span class="hc-icon">▲</span>~5% pricing increase applied April 2025</div>
+      <div class="hc"><span class="hc-icon">▲</span>Power Automate and Power BI typically separate purchases</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Talk tracks</div>
+      <div class="track-label">Microsoft shop</div>
+      <div class="track">"I understand Dynamics feels like a natural fit on Microsoft 365. How many of your non-sales teams are you planning to put in Dynamics — and at what per-user cost? CRM4E gets them in at ~$5 per person."</div>
+      <div class="track-label">They mention Copilot</div>
+      <div class="track">"Copilot is great for summarizing emails and Teams meetings. Zia goes further: it creates entire team modules from a plain-language prompt — so Legal or HR can build their own CRM workspace in minutes, no IT ticket required."</div>
+      <div class="track-label">ERP scope creep</div>
+      <div class="track">"If ERP is in scope, that's a different conversation. If the goal is getting every customer-facing team into a shared CRM in the next 90 days, Dynamics will take 12 months and a six-figure implementation. CRM4E won't."</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Landmine questions</div>
+      <div class="mine"><span class="mine-n">Q1</span><span class="mine-q">"Is your entire company on Microsoft 365 — or do you have any Google Workspace, Slack, or non-Microsoft tools in the mix?"</span></div>
+      <div class="mine"><span class="mine-n">Q2</span><span class="mine-q">"Have you scoped the implementation cost for Dynamics? Are you working with a certified Microsoft partner?"</span></div>
+      <div class="mine"><span class="mine-n">Q3</span><span class="mine-q">"Which modules are you licensing — Sales only, or also Marketing, Customer Insights, Field Service? Have you totaled those up?"</span></div>
+      <div class="mine"><span class="mine-n">Q4</span><span class="mine-q">"What's your go-live timeline? How does that compare to what a Dynamics partner has told you about implementation time?"</span></div>
+      <div class="mine"><span class="mine-n">Q5</span><span class="mine-q">"For non-sales teams — Legal, HR, Onboarding — are you planning to give them full Dynamics licenses, or keep them outside the system?"</span></div>
+      <div class="section-divider">Objection handlers</div>
+      <div class="obj"><div class="obj-q">"We're a Microsoft shop"</div><div class="obj-a">"CRM4E integrates with Microsoft 365. The question is whether your whole org gets in at $5/team user, or only whoever can justify the Dynamics license."</div></div>
+      <div class="obj"><div class="obj-q">"Dynamics is more enterprise"</div><div class="obj-a">"More enterprise means more complexity and cost. If enterprise means more departments in CRM, CRM4E gets there faster and cheaper."</div></div>
+      <div class="obj"><div class="obj-q">"We already have Dynamics"</div><div class="obj-a">"How many departments are actually in it? If it's just Sales, you're leaving collaboration value untapped — and paying for it anyway."</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MONDAY ═══════════════════════════════ -->
+<div class="panel" id="mo">
+  <div class="snapshot">
+    <div class="snap"><div class="snap-label">Their Basic CRM</div><div class="snap-val red">$12/seat/mo (min 3)</div></div>
+    <div class="snap"><div class="snap-label">Their Pro CRM</div><div class="snap-val red">$28/seat/mo</div></div>
+    <div class="snap"><div class="snap-label">CRM4E Professional</div><div class="snap-val green">$23/user/mo</div></div>
+    <div class="snap"><div class="snap-label">Key angle</div><div class="snap-val small">Real CRM depth vs. task boards</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:10px;">
+    <div class="card">
+      <div class="card-title">Where we win</div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Purpose-built CRM, not a work OS</div><div class="item-sub">monday.com started as project management. CRM is a layer on top. CRM4E is built from the ground up for sales pipelines, customer data, and cross-team customer workflows.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Requester Modules vs. board sharing</div><div class="item-sub">monday.com handles cross-team work via shared boards. CRM4E has structured Requester Modules — formal, trackable, notification-driven cross-dept requests tied to CRM records.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Native CRM AI (Zia)</div><div class="item-sub">Zia creates modules, scores leads, forecasts, and builds Canvas views. monday AI focuses on task summaries — not CRM-specific intelligence.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">No 3-seat minimum</div><div class="item-sub">monday.com forces a minimum 3-seat purchase. CRM4E pricing is per individual user — pay exactly for who you need.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Zoho ecosystem depth</div><div class="item-sub">CRM4E connects natively to Zoho Books, Campaigns, Desk, People, Analytics. monday.com requires separate integrations for every one of those.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Where they win — and how to handle it</div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Non-sales adoption is natural</div><div class="item-sub">Counter: "monday.com gets non-sales teams on the platform easily because it's a task manager — not a CRM. Customer data stays in boards, disconnected from the CRM. CRM4E brings those teams into the CRM itself."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">G2 ease-of-use scores (4.6/5)</div><div class="item-sub">Counter: "monday.com is easy to set up as a task board. CRM4E's Zia module creation means any team member can build a CRM workflow in seconds — no boards training needed."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Visual, no-code interface</div><div class="item-sub">Counter: "CRM4E has visual pipelines and Canvas views too — plus AI-generated layouts from images and full CRM pipeline management that monday.com can't match at the data model level."</div></div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title">Pricing comparison</div>
+      <div class="price-row"><span class="price-tier">Basic tier</span><span class="price-z">$14/user</span><span class="price-t">$12/seat (min 3)</span><span></span></div>
+      <div class="price-row"><span class="price-tier">Standard</span><span class="price-z">$23/user</span><span class="price-t">$17/seat</span><span class="save-pill">Save 26%</span></div>
+      <div class="price-row"><span class="price-tier">Pro</span><span class="price-z">$23/user</span><span class="price-t">$28/seat</span><span class="save-pill">Save 18%</span></div>
+      <div class="price-row"><span class="price-tier">Email sync</span><span class="price-z">Included</span><span class="price-t">Standard+ only</span><span></span></div>
+      <div class="price-row"><span class="price-tier">Free plan</span><span class="price-z">3 users (real CRM)</span><span class="price-t">14-day trial only</span><span></span></div>
+      <div class="section-divider">Hidden costs to expose</div>
+      <div class="hc"><span class="hc-icon">▲</span>3-seat minimum — 1–2 user teams overpay structurally</div>
+      <div class="hc"><span class="hc-icon">▲</span>Email sync requires Standard ($17) — not on Basic</div>
+      <div class="hc"><span class="hc-icon">▲</span>Forecasting, lead scoring, sequences: Pro ($28) only</div>
+      <div class="hc"><span class="hc-icon">▲</span>Automation cap of 250/mo on Standard — hits fast</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Talk tracks</div>
+      <div class="track-label">They use monday for project work</div>
+      <div class="track">"monday.com is a great work OS. The gap is customer data — your deals, contacts, and history live in your CRM, not your task boards. CRM4E connects those worlds by bringing every team into the CRM, so nothing gets siloed in boards."</div>
+      <div class="track-label">They like monday's ease</div>
+      <div class="track">"monday.com is easy to set up because it's not a CRM — it's a to-do list with columns. Zia module creation means your HR or Legal team can build a proper CRM workspace in seconds, with no training."</div>
+      <div class="track-label">Price comparison</div>
+      <div class="track">"At first glance monday.com looks cheaper. Add email sync (Standard+), sequences and lead scoring (Pro+), plus the 3-seat minimum — then compare to CRM4E Professional at $23 with Zia AI included. The gap closes fast."</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Landmine questions</div>
+      <div class="mine"><span class="mine-n">Q1</span><span class="mine-q">"When your sales team closes a deal and hands off to Onboarding — does that live in monday or your CRM? Where does the customer record actually live?"</span></div>
+      <div class="mine"><span class="mine-n">Q2</span><span class="mine-q">"Do you need email sync and lead scoring? Those require Standard and Pro plans — have you modeled what that adds per seat?"</span></div>
+      <div class="mine"><span class="mine-n">Q3</span><span class="mine-q">"How many users do you have? If it's 1–2, are you comfortable paying for 3 seats minimum?"</span></div>
+      <div class="mine"><span class="mine-n">Q4</span><span class="mine-q">"When your non-sales teams work in monday boards — can they see the full customer history, deal value, and pipeline stage for that account?"</span></div>
+      <div class="mine"><span class="mine-n">Q5</span><span class="mine-q">"Is monday.com your CRM or your project management layer? If you have a separate CRM too — is running both worth it?"</span></div>
+      <div class="section-divider">Objection handlers</div>
+      <div class="obj"><div class="obj-q">"Our teams love monday"</div><div class="obj-a">"They love it for tasks. Customer data should live in a CRM — not task boards. Those aren't the same thing."</div></div>
+      <div class="obj"><div class="obj-q">"It's cheaper"</div><div class="obj-a">"At Basic, slightly — until you need email sync, sequences, and AI. At Pro, CRM4E is comparable with more native CRM depth and no 3-seat minimum."</div></div>
+      <div class="obj"><div class="obj-q">"Our whole company is on monday"</div><div class="obj-a">"That's exactly why CRM4E makes sense — your customer data needs a real CRM home. monday.com boards don't replace deal pipelines and customer histories."</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ FRESHSALES ═══════════════════════════════ -->
+<div class="panel" id="fs">
+  <div class="snapshot">
+    <div class="snap"><div class="snap-label">Their entry paid</div><div class="snap-val">$9/user/mo (Growth)</div></div>
+    <div class="snap"><div class="snap-label">Their Pro</div><div class="snap-val red">$39/user/mo</div></div>
+    <div class="snap"><div class="snap-label">CRM4E enterprise</div><div class="snap-val green">$40 + ~$5 team users</div></div>
+    <div class="snap"><div class="snap-label">Key angle</div><div class="snap-val small">Org-wide CRM vs. sales-only</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:10px;">
+    <div class="card">
+      <div class="card-title">Where we win</div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Cross-team architecture</div><div class="item-sub">Freshsales is built for sales reps. There is no native mechanism for Legal, HR, Finance, or Onboarding to have their own space inside the CRM. CRM4E does this by design.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Zoho ecosystem depth</div><div class="item-sub">CRM4E connects natively to 50+ Zoho One apps. Freshsales integrates with Freshdesk and Freshservice — a much narrower suite with third-party add-ons for everything else.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Zia AI module creation</div><div class="item-sub">Freddy AI does lead scoring and email generation. Zia builds entire CRM modules from a text prompt — a fundamentally different capability for onboarding non-sales teams.</div></div></div>
+      <div class="item"><div class="dot g"></div><div><div class="item-title">Requester Modules for inter-dept work</div><div class="item-sub">Freshsales has no native cross-team request system. Teams go outside the CRM to coordinate. CRM4E formalizes that coordination inside the CRM.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Where they win — and how to handle it</div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Lower entry pricing ($9/user)</div><div class="item-sub">Counter: "$9/user for Growth looks cheap. But non-sales users pay full price too — there's no team user model. CRM4E's ~$5 team user covers Marketing, Legal, HR, Finance across the whole org."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Clean, simple sales UI</div><div class="item-sub">Counter: "Simplicity is great for pure sales teams. CRM4E is designed for the whole org — and Zia makes it just as easy for a non-technical Legal or HR user to get up and running."</div></div></div>
+      <div class="item"><div class="dot r"></div><div><div class="item-title">Freshworks suite familiarity</div><div class="item-sub">Counter: "If they already use Freshdesk or Freshservice — Zoho One covers CRM + Desk + Service + HR + Finance in one subscription. Broader coverage, better integrated, simpler vendor relationship."</div></div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title">Pricing comparison</div>
+      <div class="price-row"><span class="price-tier">Free</span><span class="price-z">3 users</span><span class="price-t">3 users</span><span></span></div>
+      <div class="price-row"><span class="price-tier">Growth/Starter</span><span class="price-z">$14/user</span><span class="price-t">$9/user</span><span></span></div>
+      <div class="price-row"><span class="price-tier">Pro</span><span class="price-z">$23/user</span><span class="price-t">$39/user</span><span class="save-pill">Save 41%</span></div>
+      <div class="price-row"><span class="price-tier">Enterprise</span><span class="price-z">$40/user</span><span class="price-t">$69/user</span><span class="save-pill">Save 42%</span></div>
+      <div class="price-row"><span class="price-tier">Non-sales users</span><span class="price-z">~$5</span><span class="price-t">Full rate</span><span class="save-pill">Save 90%+</span></div>
+      <div class="section-divider">Hidden costs to expose</div>
+      <div class="hc"><span class="hc-icon">▲</span>No team user model — all users pay the same rate</div>
+      <div class="hc"><span class="hc-icon">▲</span>Freddy AI credits cap on lower tiers</div>
+      <div class="hc"><span class="hc-icon">▲</span>Custom reports and advanced workflows require Pro+</div>
+      <div class="hc"><span class="hc-icon">▲</span>Cross-dept collaboration requires Freshworks suite add-ons</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Talk tracks</div>
+      <div class="track-label">Considering Freshsales for simplicity</div>
+      <div class="track">"Freshsales is a solid sales CRM. The question is whether your CRM needs to stay in sales, or whether you want Legal, Finance, and Onboarding pulling data from it too. If you want the whole org in one place, Freshsales doesn't have the architecture for that."</div>
+      <div class="track-label">They mention Freddy AI</div>
+      <div class="track">"Freddy AI is good for lead scoring and email drafting. Zia does that plus something unique: it builds entire CRM modules from a text prompt. That's how your HR team gets their own workspace without needing IT."</div>
+      <div class="track-label">Entry price comparison</div>
+      <div class="track">"Freshsales Growth at $9 is a great entry price for sales-only. The math changes when you bring in non-sales teams — they pay full rate on Freshsales. On CRM4E, team users cost ~$5. For a 30-person company with 15 non-sales users, that difference adds up by month 3."</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Landmine questions</div>
+      <div class="mine"><span class="mine-n">Q1</span><span class="mine-q">"How do your Legal or Finance teams currently get customer information they need from sales? Is that process in your CRM?"</span></div>
+      <div class="mine"><span class="mine-n">Q2</span><span class="mine-q">"How many of your planned users are non-sales — and have you calculated what they cost at full Freshsales rate vs. CRM4E team user pricing?"</span></div>
+      <div class="mine"><span class="mine-n">Q3</span><span class="mine-q">"Are you also looking at Freshdesk and Freshservice? Have you seen what the total Freshworks suite costs vs. Zoho One?"</span></div>
+      <div class="mine"><span class="mine-n">Q4</span><span class="mine-q">"When a deal closes, how does your Onboarding team get notified — and is any of that inside the CRM?"</span></div>
+      <div class="mine"><span class="mine-n">Q5</span><span class="mine-q">"What happens if your team grows and you need new module types or complex workflows? How does Freshsales handle that without custom development?"</span></div>
+      <div class="section-divider">Objection handlers</div>
+      <div class="obj"><div class="obj-q">"Freshsales is cheaper"</div><div class="obj-a">"At $9 vs $14 on entry — yes. At Pro and above, CRM4E is cheaper. And team user pricing means the full-org cost usually favors CRM4E by month 3."</div></div>
+      <div class="obj"><div class="obj-q">"We already use Freshdesk"</div><div class="obj-a">"Zoho One includes CRM, Desk, HR, Finance, Projects, and 45+ other apps at one flat price — tighter integration and a simpler vendor relationship."</div></div>
+      <div class="obj"><div class="obj-q">"Freshsales is simpler"</div><div class="obj-a">"Simpler because it does less. If your needs are purely sales pipeline, it's fine. If you want Legal, HR, and Finance in the CRM, Freshsales has no path to that."</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
